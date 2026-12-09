@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utang Book</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📒</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e7e5de;--acc:#1f6f55;--accs:#e3f1ea;--red:#b3402f;--reds:#f8e6e2}
+[data-t=dark]{--bg:#111412;--card:#1a1e1b;--ink:#eceee9;--mute:#8d958f;--line:#2a302c;--acc:#4cc38f;--accs:#1d3328;--red:#ef8a78;--reds:#3a211d}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,.num,.logo{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+h1{font-size:34px;line-height:1.15}h2{font-size:26px;margin-bottom:4px}h3{margin:26px 0 10px;font-size:14px;color:var(--mute);font-weight:500}
+.mute,small{color:var(--mute)}small{display:block;font-size:12.5px}
+.logo{font-size:24px}.g{color:var(--acc)}.r{color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;max-width:860px;margin:auto}
+.wrap{max-width:860px;margin:auto;padding:8px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:22px 0}
+.big .num{font-size:46px;line-height:1.1;margin-top:4px}.sm{font-size:28px}
+.bar{display:flex;gap:10px}.chips{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.chips button,.tabs button{border:1px solid var(--line);background:none;color:var(--mute);padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;text-transform:capitalize}
+.chips .on,.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}.row{display:flex;align-items:center;gap:14px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+button.row:hover{border-color:var(--acc);transform:translateY(-1px)}.row{transition:.15s}
+.grow{flex:1;min-width:0}.amt{font-weight:600}
+.av{width:42px;height:42px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-weight:600;flex:none}
+.tag{font-style:normal;font-size:11px;background:var(--reds);color:var(--red);padding:2px 8px;border-radius:99px}
+.hero{text-align:center;margin-top:10px}.hero .av{margin:0 auto 10px;width:56px;height:56px}.hero .num{font-size:52px;margin-top:10px}
+.acts2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;outline:0}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px;font-weight:500}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 18px;font:inherit;font-weight:500;cursor:pointer;background:var(--card);color:var(--ink);white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.danger{color:var(--red)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:hover:not(:disabled){filter:brightness(.96)}
+.ic{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;width:36px;height:36px;cursor:pointer;margin-left:6px;font-size:15px}
+.link{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;display:inline-block;margin-top:12px;text-decoration:none}.link:disabled{color:var(--mute)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:32px}
+.box .btn{width:100%;margin-top:18px}.tabs{display:flex;gap:8px;margin:22px 0 4px}
+.pw{position:relative}.eye{position:absolute;right:8px;top:7px;background:none;border:0;color:var(--mute);cursor:pointer;font:inherit;font-size:12px;padding:6px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin-top:18px}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+dialog{border:0;border-radius:22px;padding:26px;width:min(420px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}dialog .row{margin-top:20px;gap:10px}dialog .btn{flex:1}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;font-size:14px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.big{grid-column:1/-1}h1{font-size:28px}.bar{flex-direction:column}}
+</style></head>
+<body>
+<div id="app"><p style="padding:40px;text-align:center" class="mute">Loading…</p></div>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== CONFIG: paste your Supabase values (the anon key is safe to expose; RLS protects the data) =====
+const SUPABASE_URL='YOUR_SUPABASE_URL', SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n);
+const fdate=s=>new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+const strong=p=>p.length>=8&&/[a-z]/i.test(p)&&/\d/.test(p);
+const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const S={user:null,debtors:[],tx:[],filter:'all',q:'',open:null,view:'in',step:1,mode:'email',reset:false,cool:0,target:null};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const pw=(n,ac)=>`<div class="pw"><input name="${n}" type="password" required minlength="8" maxlength="72" autocomplete="${ac}"><button type="button" class="eye" data-act="eye">Show</button></div>`;
+const balances=()=>{const B={};S.tx.forEach(t=>B[t.debtor_id]=(B[t.debtor_id]||0)+(t.type==='utang'?+t.amount:-t.amount));return B};
+
+// ===== AUTH SCREENS =====
+function renderAuth(){
+  const v=S.view;
+  app.innerHTML=`<div class="auth"><div class="box"><div class="logo">📒 Utang Book</div><p class="mute">Your digital utang ledger — private and organized.</p>
+  ${v==='forgot'?forgotHTML():`<div class="tabs"><button data-act="view" data-v="in" class="${v==='in'?'on':''}">Sign in</button><button data-act="view" data-v="up" class="${v==='up'?'on':''}">Create account</button></div>
+  <form id="fa">${v==='up'?'<label>Name</label><input name="name" required maxlength="60" autocomplete="name">':''}
+  <label>Email</label><input name="email" type="email" required maxlength="120" autocomplete="email">
+  <label>Password</label>${pw('password',v==='up'?'new-password':'current-password')}
+  ${v==='in'?'<button type="button" class="link" data-act="forgot">Forgot password?</button>':'<small>8+ characters with letters and numbers.</small>'}
+  <button class="btn pri">${v==='in'?'Sign in':'Create account'}</button></form>
+  <div class="or">or</div><button class="btn" data-act="google">Continue with Google</button>`}</div></div>`;
+}
+function forgotHTML(){
+  const s=S.step,m=S.mode;
+  if(s===1)return `<h2 style="margin-top:20px">Reset password</h2><p class="mute">We'll send a one-time code.</p>
+  <div class="tabs" style="margin-top:12px"><button data-act="mode" data-m="email" class="${m==='email'?'on':''}">Email</button><button data-act="mode" data-m="phone" class="${m==='phone'?'on':''}">Phone</button></div>
+  <form id="fs"><label>${m==='email'?'Email address':'Phone number'}</label><input name="id" required ${m==='email'?'type="email"':'type="tel" placeholder="+639XXXXXXXXX"'}><button class="btn pri">Send code</button></form>
+  <button class="link" data-act="view" data-v="in">← Back to sign in</button>`;
+  if(s===2)return `<h2 style="margin-top:20px">Enter your code</h2><p class="mute">Check your ${m}. The code expires soon.</p>
+  <form id="fv"><label>One-time code</label><input name="code" required inputmode="numeric" pattern="\\d{6,10}" maxlength="10" autocomplete="one-time-code"><button class="btn pri">Verify</button></form>
+  <button class="link" data-act="resend" ${S.cool?'disabled':''}>${S.cool?`Resend in ${S.cool}s`:'Resend code'}</button>`;
+  return `<h2 style="margin-top:20px">Set a new password</h2><form id="fp"><label>New password</label>${pw('password','new-password')}<label>Confirm password</label>${pw('confirm','new-password')}<button class="btn pri">Update password</button></form>`;
+}
+function startCool(){S.cool=60;const i=setInterval(()=>{S.cool--;const b=$('[data-act=resend]');if(b){b.disabled=S.cool>0;b.textContent=S.cool>0?`Resend in ${S.cool}s`:'Resend code'}if(S.cool<=0)clearInterval(i)},1000)}
+async function send(target){
+  const {error}=await sb.auth.signInWithOtp({...target,options:{shouldCreateUser:false}});
+  if(error&&error.status===429)return toast('Too many requests. Please wait a minute.');
+  S.target=target;S.step=2;renderAuth();startCool();toast('If that account exists, a code is on its way');   // same message either way: no account enumeration
+}
+const forms={
+  async fa(f){
+    const email=f.get('email').trim(),password=f.get('password');
+    if(S.view==='up'){
+      if(!strong(password))return toast('Use 8+ characters with letters and numbers');
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin,data:{name:f.get('name').trim()}}});
+      if(error)return toast(error.message);
+      if(!data.session)toast('Check your email to confirm your account');
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error)toast('Invalid email or password');
+    }
+  },
+  fs:f=>send(S.mode==='email'?{email:f.get('id').trim()}:{phone:f.get('id').trim()}),
+  async fv(f){
+    S.reset=true;   // keep the app locked on the reset screen until a new password is set
+    const t=S.target,token=f.get('code').trim();
+    const {error}=await sb.auth.verifyOtp(t.email?{email:t.email,token,type:'email'}:{phone:t.phone,token,type:'sms'});
+    if(error){S.reset=false;return toast('Invalid or expired code')}
+    S.step=3;renderAuth();
+  },
+  async fp(f){
+    const p=f.get('password');
+    if(p!==f.get('confirm'))return toast('Passwords do not match');
+    if(!strong(p))return toast('Use 8+ characters with letters and numbers');
+    const {error}=await sb.auth.updateUser({password:p});
+    if(error)return toast(error.message);
+    S.reset=false;S.step=1;S.view='in';toast('Password updated');
+    const {data}=await sb.auth.getSession();enter(data.session.user);
+  }
+};
+
+// ===== APP SCREENS =====
+function render(){
+  if(S.reset||!S.user)return;
+  const d=new Date().toLocaleDateString('en-CA'),B=balances();
+  const od=new Set(S.tx.filter(t=>t.type==='utang'&&t.due_date&&t.due_date<d&&B[t.debtor_id]>0.005).map(t=>t.debtor_id));
+  const owed=Object.values(B).reduce((a,b)=>a+Math.max(b,0),0);
+  const mo=S.tx.filter(t=>t.type==='payment'&&new Date(t.created_at).toLocaleDateString('en-CA').slice(0,7)===d.slice(0,7)).reduce((a,t)=>a+ +t.amount,0);
+  const um=S.user.user_metadata||{},nm=um.name||um.full_name||(S.user.email||S.user.phone||'friend').split('@')[0];
+  app.innerHTML=`<header class="top"><div class="logo">📒 Utang Book</div><div><button class="ic" data-act="theme" title="Theme">◐</button><button class="ic" data-act="csv" title="Export CSV">⇩</button><button class="ic" data-act="out" title="Sign out">⎋</button></div></header>
+  <main class="wrap">${S.open?detail(S.open,B,od):home(nm,B,od,owed,mo)}</main>`;
+}
+function home(nm,B,od,owed,mo){
+  const q=S.q.toLowerCase(),has=x=>B[x.id]>0.005;
+  const L=S.debtors.filter(x=>x.name.toLowerCase().includes(q)&&({all:1,owing:has(x),overdue:od.has(x.id),settled:!has(x)})[S.filter]).sort((a,b)=>(B[b.id]||0)-(B[a.id]||0));
+  return `<h1>Hello, ${esc(nm)}</h1><p class="mute">Here's where your utang stands today.</p>
+  <section class="stats"><div class="card big"><span class="mute">Total to collect</span><div class="num">${peso(owed)}</div></div>
+  <div class="card"><span class="mute">Collected this month</span><div class="num sm g">${peso(mo)}</div></div>
+  <div class="card"><span class="mute">Overdue</span><div class="num sm r">${od.size}</div></div></section>
+  <div class="bar"><input id="q" placeholder="Search name…" value="${esc(S.q)}" maxlength="80"><button class="btn pri" data-act="newd">+ Add person</button></div>
+  <div class="chips">${['all','owing','overdue','settled'].map(f=>`<button data-act="filter" data-f="${f}" class="${S.filter===f?'on':''}">${f}</button>`).join('')}</div>
+  <div class="list">${L.map(x=>`<button class="row card" data-act="open" data-id="${esc(x.id)}"><span class="av">${esc(initials(x.name))}</span><span class="grow"><b>${esc(x.name)}</b><small>${od.has(x.id)?'<i class="tag">Overdue</i>':esc(x.phone||'—')}</small></span><span class="amt ${has(x)?'r':'g'}">${peso(Math.max(B[x.id]||0,0))}</span></button>`).join('')||'<p class="empty">Nobody here yet. Add your first borrower to start your book.</p>'}</div>`;
+}
+function detail(id,B,od){
+  const x=S.debtors.find(y=>y.id===id);if(!x){S.open=null;return ''}
+  const b=B[id]||0,T=S.tx.filter(t=>t.debtor_id===id).sort((a,c)=>c.created_at.localeCompare(a.created_at));
+  return `<button class="link" data-act="back">← Back</button><div class="card hero"><span class="av">${esc(initials(x.name))}</span><h1>${esc(x.name)}</h1><p class="mute">${esc([x.phone,x.notes].filter(Boolean).join(' · '))}</p>
+  <div class="num">${peso(Math.max(b,0))}</div><span class="mute">${b>0.005?(od.has(id)?'Overdue balance':'Outstanding balance'):'All settled 🎉'}</span>
+  <div class="acts2"><button class="btn pri" data-act="utang">+ Utang</button><button class="btn" data-act="pay" ${b>0.005?'':'disabled'}>Record payment</button><button class="btn" data-act="remind">Copy reminder</button><button class="btn danger" data-act="deld">Delete</button></div></div>
+  <h3>History</h3><div class="list">${T.map(t=>`<div class="row card"><span class="grow"><b>${t.type==='utang'?'Utang':'Payment'}</b><small>${fdate(t.created_at)}${t.due_date?' · due '+esc(t.due_date):''}${t.note?' · '+esc(t.note):''}</small></span><span class="amt ${t.type==='utang'?'r':'g'}">${t.type==='utang'?'+':'−'}${peso(t.amount)}</span><button class="ic" data-act="delt" data-id="${esc(t.id)}" title="Delete">✕</button></div>`).join('')||'<p class="empty">No transactions yet.</p>'}</div>`;
+}
+function dialog(title,body,onsubmit){
+  const d=$('#dlg');
+  d.innerHTML=`<form><h2>${title}</h2>${body}<div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Save</button></div></form>`;
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(await onsubmit(new FormData(e.target))!==false)d.close()};
+  d.showModal();
+}
+function txDialog(type){
+  const max=type==='payment'?Math.round((balances()[S.open]||0)*100)/100:'';
+  dialog(type==='utang'?'Add utang':'Record payment',`<label>Amount (₱)</label><input name="amount" type="number" step="0.01" min="0.01" ${max?`max="${max}"`:''} required><label>Note</label><input name="note" maxlength="200" placeholder="e.g. rice, load, cigarettes">${type==='utang'?'<label>Due date (optional)</label><input name="due" type="date">':''}`,async f=>{
+    const amount=Math.round(parseFloat(f.get('amount'))*100)/100;
+    if(!(amount>0)||(max&&amount>max))return false;
+    const {error}=await sb.from('transactions').insert({debtor_id:S.open,type,amount,note:f.get('note').trim()||null,due_date:f.get('due')||null});
+    if(error){toast('Could not save');return false}
+    await reload();
+  });
+}
+const reload=async()=>{
+  const [a,b]=await Promise.all([sb.from('debtors').select('*'),sb.from('transactions').select('*')]);
+  if(a.error||b.error)return toast('Could not load your data');
+  S.debtors=a.data;S.tx=b.data;render();
+};
+const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};   // blocks CSV formula injection
+function exportCSV(){
+  const N=Object.fromEntries(S.debtors.map(x=>[x.id,x]));
+  const rows=[['Name','Phone','Type','Amount','Note','Due date','Date'],...S.tx.map(t=>[N[t.debtor_id]?.name,N[t.debtor_id]?.phone,t.type,t.amount,t.note,t.due_date,t.created_at.slice(0,10)])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='utang-book.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+// ===== EVENTS =====
+document.addEventListener('submit',e=>{e.preventDefault();forms[e.target.id]?.(new FormData(e.target))});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render();const q=$('#q');q.focus();q.setSelectionRange(99,99)}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+  if(a==='eye'){const i=b.previousElementSibling,s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'}
+  else if(a==='view'){S.view=D.v;S.step=1;renderAuth()}
+  else if(a==='forgot'){S.view='forgot';S.step=1;renderAuth()}
+  else if(a==='mode'){S.mode=D.m;renderAuth()}
+  else if(a==='resend'){send(S.target)}
+  else if(a==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)toast(error.message)}
+  else if(a==='close')$('#dlg').close();
+  else if(a==='theme'){const t=document.documentElement.dataset.t==='dark'?'light':'dark';document.documentElement.dataset.t=t;try{localStorage.theme=t}catch{}}
+  else if(a==='csv')exportCSV();
+  else if(a==='out')sb.auth.signOut();
+  else if(a==='filter'){S.filter=D.f;render()}
+  else if(a==='open'){S.open=D.id;render();scrollTo(0,0)}
+  else if(a==='back'){S.open=null;render()}
+  else if(a==='newd')dialog('Add person','<label>Name</label><input name="name" required maxlength="80"><label>Phone (optional)</label><input name="phone" type="tel" maxlength="20"><label>Notes (optional)</label><input name="notes" maxlength="300">',async f=>{
+    const {error}=await sb.from('debtors').insert({name:f.get('name').trim(),phone:f.get('phone').trim()||null,notes:f.get('notes').trim()||null});
+    if(error){toast('Could not save');return false}await reload();
+  });
+  else if(a==='utang')txDialog('utang');
+  else if(a==='pay')txDialog('payment');
+  else if(a==='remind'){const x=S.debtors.find(y=>y.id===S.open);
+    try{await navigator.clipboard.writeText(`Hi ${x.name}, friendly reminder po na may balance ka pa na ${peso(balances()[x.id]||0)}. Salamat! 🙏`);toast('Reminder copied')}catch{toast('Could not copy')}}
+  else if(a==='deld'){if(confirm('Delete this person and all their records? This cannot be undone.')){const {error}=await sb.from('debtors').delete().eq('id',S.open);if(error)return toast('Could not delete');S.open=null;await reload()}}
+  else if(a==='delt'){if(confirm('Delete this record?')){const {error}=await sb.from('transactions').delete().eq('id',D.id);if(error)return toast('Could not delete');await reload()}}
+});
+
+// ===== SESSION =====
+async function enter(user){S.user=user;bump();await reload()}
+function leave(){S.user=null;S.debtors=[];S.tx=[];S.open=null;S.view='in';S.step=1;renderAuth()}
+let idle;const bump=()=>{clearTimeout(idle);if(S.user)idle=setTimeout(()=>{sb.auth.signOut();toast('Signed out after 15 minutes of inactivity')},15*60e3)};   // auto-logout
+['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
+document.documentElement.dataset.t=(()=>{try{return localStorage.theme}catch{}})()||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+sb.auth.onAuthStateChange((ev,ses)=>{if(S.reset)return;setTimeout(()=>ses?enter(ses.user):leave(),0)});
+</script></body></html>
