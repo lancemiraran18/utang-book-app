@@ -78,6 +78,7 @@ dialog select,dialog textarea{width:100%}dialog select{border-radius:14px;min-he
 .chart{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center}.bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:90px}.bars i{width:40%;max-width:18px;border-radius:6px 6px 0 0;min-height:3px}
 i.u{background:var(--red)}i.p{background:var(--acc)}.legend{display:block;margin-top:8px;text-align:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
 [data-hide] .chart{filter:blur(8px)}
+.bar input{flex:1;min-width:0}.bar .btn{flex:none;white-space:nowrap}
 </style></head>
 <body>
 <div id="app"><p style="padding:40px;text-align:center" class="mute">🍊 Loading…</p></div>
@@ -132,7 +133,7 @@ const PF=x=>[['name','Name',80],['phone','Phone (optional)',20],['notes','Notes 
 const ask=(t,m,fn,ok='Delete')=>dialog(t,`<p class="mute">${m}</p>`,fn,ok);
 
 const idleMin=()=>{try{const v=localStorage.idle;return v===undefined?15:+v}catch{return 15}};
-const tpl=()=>{try{return localStorage.tpl}catch{}}||'Hi {name}, friendly reminder po na may balance ka pa na {amount}. Salamat! 🙏';
+const tpl=()=>{let v;try{v=localStorage.tpl}catch{}return v||'Hi {name}, friendly reminder po na may balance ka pa na {amount}. Salamat! 🙏'};
 const rmsg=(x,b)=>tpl().split('{name}').join(x.name).split('{amount}').join(peso(b));
 function overdue(d){   // payments are applied to the oldest utang first
   const P={},O=new Set();S.tx.forEach(t=>{if(t.type==='payment')P[t.debtor_id]=(P[t.debtor_id]||0)+ +t.amount});
