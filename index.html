@@ -176,21 +176,20 @@ function renderAuth(){
   <div class="or">or</div><button class="btn" data-act="google"><b style="color:#4285f4">G</b>&nbsp; Continue with Google</button>`}</div></div>`;
 }
 function forgotHTML(){
-  const s=S.step,m=S.mode;
-  if(s===1)return `<h2 style="margin-top:20px">Reset password</h2><p class="mute">We'll send a one-time code.</p>
-  <div class="tabs" style="margin-top:12px"><button data-act="mode" data-m="email" class="${m==='email'?'on':''}">Email</button><button data-act="mode" data-m="phone" class="${m==='phone'?'on':''}">Phone</button></div>
-  <form id="fs"><label>${m==='email'?'Email address':'Phone number'}</label><input name="id" required ${m==='email'?'type="email"':'type="tel" placeholder="+639XXXXXXXXX"'}><button class="btn pri">Send code</button></form>
+  const s=S.step;
+  if(s===1)return `<h2 style="margin-top:20px">Reset password</h2><p class="mute">Enter your email and we'll send you a reset link.</p>
+  <form id="fs"><label>Email address</label><input name="email" type="email" required maxlength="120" autocomplete="email" value="${esc(S.target?.email||'')}"><button class="btn pri">Send reset link</button></form>
   <button class="link" data-act="view" data-v="in">← Back to sign in</button>`;
-  if(s===2)return `<h2 style="margin-top:20px">Enter your code</h2><p class="mute">Check your ${m}. The code expires soon.</p>
-  <form id="fv"><label>One-time code</label><input name="code" required inputmode="numeric" pattern="\\d{6,10}" maxlength="10" autocomplete="one-time-code"><button class="btn pri">Verify</button></form>
-  <button class="link" data-act="resend" ${S.cool?'disabled':''}>${S.cool?`Resend in ${S.cool}s`:'Resend code'}</button>`;
+  if(s===2)return `<h2 style="margin-top:20px">Check your email</h2><p class="mute">If <b>${esc(S.target.email)}</b> has an account, we sent a link to reset your password. Open it on this device. Check your spam folder too.</p>
+  <form id="fv"><label>Got a code in the email? Enter it here</label><input name="code" required inputmode="numeric" pattern="\\d{6,10}" maxlength="10" autocomplete="one-time-code"><button class="btn">Verify code</button></form>
+  <button class="link" data-act="resend" ${S.cool?'disabled':''}>${S.cool?`Resend in ${S.cool}s`:'Resend email'}</button><br><button class="link" data-act="view" data-v="in">← Back to sign in</button>`;
   return `<h2 style="margin-top:20px">Set a new password</h2><form id="fp"><label>New password</label>${pw('password','new-password')}<label>Confirm password</label>${pw('confirm','new-password')}<button class="btn pri">Update password</button></form>`;
 }
-function startCool(){S.cool=60;const i=setInterval(()=>{S.cool--;const b=$('[data-act=resend]');if(b){b.disabled=S.cool>0;b.textContent=S.cool>0?`Resend in ${S.cool}s`:'Resend code'}if(S.cool<=0)clearInterval(i)},1000)}
+function startCool(){clearInterval(startCool.i);S.cool=60;const i=startCool.i=setInterval(()=>{S.cool--;const b=$('[data-act=resend]');if(b){b.disabled=S.cool>0;b.textContent=S.cool>0?`Resend in ${S.cool}s`:'Resend code'}if(S.cool<=0)clearInterval(i)},1000)}
 async function send(target){
-  const {error}=await sb.auth.signInWithOtp({...target,options:{shouldCreateUser:false}});
-  if(error&&error.status===429)return toast('Too many requests. Please wait a minute.');
-  S.target=target;S.step=2;renderAuth();startCool();toast('If that account exists, a code is on its way');   // same message either way: no account enumeration
+  const {error}=await sb.auth.resetPasswordForEmail(target.email,{redirectTo:location.origin});
+  if(error)return toast(error.status===429?'Too many requests. Please wait a few minutes.':'Could not send the email. Please try again later.');
+  S.target=target;S.step=2;renderAuth();startCool();toast('If that account exists, a reset link is on its way');   // same message either way: no account enumeration
 }
 const forms={
   async fa(f){
@@ -205,11 +204,11 @@ const forms={
       if(error)toast('Invalid email or password');
     }
   },
-  fs:f=>send(S.mode==='email'?{email:f.get('id').trim()}:{phone:f.get('id').trim()}),
+  fs:f=>send({email:f.get('email').trim()}),
   async fv(f){
     S.reset=true;   // keep the app locked on the reset screen until a new password is set
     const t=S.target,token=f.get('code').trim();
-    const {error}=await sb.auth.verifyOtp(t.email?{email:t.email,token,type:'email'}:{phone:t.phone,token,type:'sms'});
+    const {error}=await sb.auth.verifyOtp({email:t.email,token,type:'recovery'});
     if(error){S.reset=false;return toast('Invalid or expired code')}
     S.step=3;renderAuth();
   },
@@ -218,9 +217,12 @@ const forms={
     if(p!==f.get('confirm'))return toast('Passwords do not match');
     if(!strong(p))return toast('Use 8+ characters with letters and numbers');
     const {error}=await sb.auth.updateUser({password:p});
-    if(error)return toast(error.message);
+    if(error){
+      if(/session/i.test(error.message)){S.reset=false;S.step=1;renderAuth();return toast('This reset link has expired. Please request a new one.')}
+      return toast(error.message);
+    }
     S.reset=false;S.step=1;S.view='in';toast('Password updated');
-    const {data}=await sb.auth.getSession();enter(data.session.user);
+    const {data}=await sb.auth.getSession();data.session?enter(data.session.user):leave();
   }
 };
 
@@ -351,7 +353,10 @@ function leave(){S.user=null;S.debtors=[];S.tx=[];S.open=null;S.view='in';S.step
 let idle;const bump=()=>{clearTimeout(idle);if(S.user&&idleMin())idle=setTimeout(()=>{sb.auth.signOut();toast('Signed out after '+idleMin()+' minutes of inactivity')},idleMin()*60e3)};   // auto-logout
 ['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
 document.documentElement.dataset.t=(()=>{try{return localStorage.theme}catch{}})()||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const recover=()=>{S.reset=true;S.user=null;S.view='forgot';S.step=3;renderAuth()};   // reset link opened: show "set a new password"
+if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery')recover();   // don't touch the URL here: supabase-js still has to read the token from it
 sb.auth.onAuthStateChange((ev,ses)=>{
+  if(ev==='PASSWORD_RECOVERY'){recover();history.replaceState(null,'',location.pathname);return}
   if(S.reset)return;
   if(ses&&S.user&&ses.user.id===S.user.id){S.user=ses.user;return}   // same user (tab refocus, token refresh): don't reload
   setTimeout(()=>ses?enter(ses.user):leave(),0);
